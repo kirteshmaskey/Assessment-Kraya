@@ -1,0 +1,27 @@
+# dependencies
+/node_modules
+
+# build
+/dist
+*.tsbuildinfo
+
+# env
+.env
+.env.local
+.env.*.local
+
+# logs
+*.log
+logs
+
+# test
+/coverage
+
+# prisma
+prisma/*.db
+
+# os / editor
+.DS_Store
+.idea
+.vscode
+
