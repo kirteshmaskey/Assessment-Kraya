@@ -3,6 +3,8 @@ import { ConfigModule } from '@nestjs/config';
 import { LoggerModule } from 'nestjs-pino';
 import { AppController } from './app.controller';
 import configuration from './config/configuration';
+import { UsersModule } from './modules/users/users.module';
+import { PrismaModule } from './prisma/prisma.module';
 
 @Module({
   imports: [
@@ -17,6 +19,8 @@ import configuration from './config/configuration';
       },
       forRoutes: [{ path: '*path', method: RequestMethod.ALL }],
     }),
+    PrismaModule,
+    UsersModule,
   ],
   controllers: [AppController],
 })

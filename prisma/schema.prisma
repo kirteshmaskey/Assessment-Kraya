@@ -1,4 +1,5 @@
 // Kraya Procurement Backend - Prisma schema
+
 generator client {
   provider = "prisma-client-js"
 }
@@ -6,4 +7,41 @@ generator client {
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
+}
+
+model User {
+  id         String     @id @default(uuid()) @db.Uuid
+  name       String
+  email      String     @unique
+  phone      String     @unique
+  password   String
+  is_admin   Boolean    @default(false)
+  is_active  Boolean    @default(true)
+  roles      UserRole[]
+  created_at DateTime   @default(now())
+  updated_at DateTime   @updatedAt
+
+  @@map("users")
+}
+
+model Role {
+  id          String     @id @default(uuid()) @db.Uuid
+  name        String     @unique
+  description String?
+  permissions Json       @default("{}")
+  users       UserRole[]
+  created_at  DateTime   @default(now())
+  updated_at  DateTime   @updatedAt
+
+  @@map("roles")
+}
+
+model UserRole {
+  user_id String @db.Uuid
+  role_id String @db.Uuid
+  user    User   @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  role    Role   @relation(fields: [role_id], references: [id], onDelete: Cascade)
+
+  @@id([user_id, role_id])
+  @@map("user_roles")
 }
