@@ -45,3 +45,23 @@ model UserRole {
   @@id([user_id, role_id])
   @@map("user_roles")
 }
+
+model Item {
+  id                      String    @id @default(uuid()) @db.Uuid
+  item_id                 String    @unique
+  company_id              String?   @db.Uuid
+  item_code               String
+  name                    String
+  description             String?
+  unit                    String
+  price                   Decimal   @db.Decimal(14, 2)
+  created_by_user_id      String    @db.Uuid
+  last_updated_by_user_id String?   @db.Uuid
+  deleted_at              DateTime?
+  created_at              DateTime  @default(now())
+  updated_at              DateTime  @updatedAt
+
+  @@index([company_id])
+  @@index([item_code])
+  @@map("items")
+}
