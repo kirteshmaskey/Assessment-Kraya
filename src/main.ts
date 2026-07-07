@@ -1,3 +1,4 @@
+import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { Logger } from 'nestjs-pino';
 import { AppModule } from './app.module';
@@ -10,6 +11,11 @@ async function bootstrap(): Promise<void> {
 
   // All routes under /api
   app.setGlobalPrefix('api');
+
+  // Validate & strip request payloads against DTOs
+  app.useGlobalPipes(
+    new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }),
+  );
 
   const port = process.env.PORT ?? 3000;
   await app.listen(port);
