@@ -61,7 +61,47 @@ model Item {
   created_at              DateTime  @default(now())
   updated_at              DateTime  @updatedAt
 
+  indent_items IndentItem[]
+
   @@index([company_id])
   @@index([item_code])
   @@map("items")
+}
+
+enum IndentStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  REJECTED
+}
+
+model Indent {
+  id                 String       @id @default(uuid()) @db.Uuid
+  indent_number      String       @unique
+  company_id         String?      @db.Uuid
+  created_by_user_id String       @db.Uuid
+  status             IndentStatus @default(DRAFT)
+  remarks            String?
+  items              IndentItem[]
+  created_at         DateTime     @default(now())
+  updated_at         DateTime     @updatedAt
+
+  @@index([company_id])
+  @@index([status])
+  @@map("indents")
+}
+
+model IndentItem {
+  id        String  @id @default(uuid()) @db.Uuid
+  indent_id String  @db.Uuid
+  item_id   String  @db.Uuid
+  quantity  Decimal @db.Decimal(14, 2)
+  remarks   String?
+
+  indent Indent @relation(fields: [indent_id], references: [id], onDelete: Cascade)
+  item   Item   @relation(fields: [item_id], references: [id], onDelete: Restrict)
+
+  @@index([indent_id])
+  @@index([item_id])
+  @@map("indent_items")
 }

@@ -1,5 +1,5 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
+import { Item, Prisma } from '@prisma/client';
 import { paginated } from '../../common/dto/paginated-response.dto';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateItemDto } from './dto/create-item.dto';
@@ -12,9 +12,10 @@ export class ItemsService {
 
   async create(dto: CreateItemDto, userId: string) {
     try {
-      return await this.prisma.item.create({
+      const item = await this.prisma.item.create({
         data: { ...dto, created_by_user_id: userId },
       });
+      return this.withLock(item, false);
     } catch (err) {
       if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
         throw new ConflictException('item_id already exists');
@@ -40,7 +41,13 @@ export class ItemsService {
       }),
       this.prisma.item.count({ where }),
     ]);
-    return paginated(data, total, page, limit);
+    const lockedIds = await this.lockedIdSet(data.map((i) => i.id));
+    return paginated(
+      data.map((i) => this.withLock(i, lockedIds.has(i.id))),
+      total,
+      page,
+      limit,
+    );
   }
 
   async findOne(id: string) {
@@ -48,20 +55,49 @@ export class ItemsService {
     if (!item) {
       throw new NotFoundException('Item not found');
     }
-    return item;
+    return this.withLock(item, await this.isLocked(id));
   }
 
   async update(id: string, dto: UpdateItemDto, userId: string) {
-    await this.findOne(id);
-    return this.prisma.item.update({
+    const existing = await this.findOne(id);
+    if (existing.is_locked) {
+      throw new ConflictException('Item is locked (in use) and cannot be modified');
+    }
+    const item = await this.prisma.item.update({
       where: { id },
       data: { ...dto, last_updated_by_user_id: userId },
     });
+    return this.withLock(item, false);
   }
 
   async remove(id: string) {
-    await this.findOne(id);
+    const existing = await this.findOne(id);
+    if (existing.is_locked) {
+      throw new ConflictException('Item is locked (in use) and cannot be deleted');
+    }
     await this.prisma.item.update({ where: { id }, data: { deleted_at: new Date() } });
     return { id, deleted: true };
+  }
+
+  private withLock(item: Item, is_locked: boolean) {
+    return { ...item, is_locked };
+  }
+
+  // An item is locked once it is referenced.
+  private async isLocked(id: string): Promise<boolean> {
+    const ref = await this.prisma.indentItem.findFirst({ where: { item_id: id }, select: { id: true } });
+    return ref !== null;
+  }
+
+  private async lockedIdSet(ids: string[]): Promise<Set<string>> {
+    if (ids.length === 0) {
+      return new Set();
+    }
+    const refs = await this.prisma.indentItem.findMany({
+      where: { item_id: { in: ids } },
+      select: { item_id: true },
+      distinct: ['item_id'],
+    });
+    return new Set(refs.map((r) => r.item_id));
   }
 }

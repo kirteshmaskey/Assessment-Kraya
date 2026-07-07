@@ -4,6 +4,7 @@ import { LoggerModule } from 'nestjs-pino';
 import { AppController } from './app.controller';
 import configuration from './config/configuration';
 import { AuthModule } from './modules/auth/auth.module';
+import { IndentsModule } from './modules/indents/indents.module';
 import { ItemsModule } from './modules/items/items.module';
 import { RolesModule } from './modules/roles/roles.module';
 import { UsersModule } from './modules/users/users.module';
@@ -27,6 +28,7 @@ import { PrismaModule } from './prisma/prisma.module';
     AuthModule,
     RolesModule,
     ItemsModule,
+    IndentsModule,
   ],
   controllers: [AppController],
 })
