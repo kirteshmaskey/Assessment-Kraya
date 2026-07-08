@@ -85,18 +85,19 @@ export class ItemsService {
 
   // An item is locked once it is referenced.
   private async isLocked(id: string): Promise<boolean> {
-    const [indentRef, miRef] = await Promise.all([
+    const [indentRef, miRef, rfqRef] = await Promise.all([
       this.prisma.indentItem.findFirst({ where: { item_id: id }, select: { id: true } }),
       this.prisma.miItem.findFirst({ where: { item_id: id }, select: { id: true } }),
+      this.prisma.rfqItem.findFirst({ where: { item_id: id }, select: { id: true } }),
     ]);
-    return indentRef !== null || miRef !== null;
+    return indentRef !== null || miRef !== null || rfqRef !== null;
   }
 
   private async lockedIdSet(ids: string[]): Promise<Set<string>> {
     if (ids.length === 0) {
       return new Set();
     }
-    const [indentRefs, miRefs] = await Promise.all([
+    const [indentRefs, miRefs, rfqRefs] = await Promise.all([
       this.prisma.indentItem.findMany({
         where: { item_id: { in: ids } },
         select: { item_id: true },
@@ -107,7 +108,12 @@ export class ItemsService {
         select: { item_id: true },
         distinct: ['item_id'],
       }),
+      this.prisma.rfqItem.findMany({
+        where: { item_id: { in: ids } },
+        select: { item_id: true },
+        distinct: ['item_id'],
+      }),
     ]);
-    return new Set([...indentRefs, ...miRefs].map((r) => r.item_id));
+    return new Set([...indentRefs, ...miRefs, ...rfqRefs].map((r) => r.item_id));
   }
 }

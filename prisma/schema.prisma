@@ -63,6 +63,7 @@ model Item {
 
   indent_items IndentItem[]
   mi_items     MiItem[]
+  rfq_items    RfqItem[]
 
   @@index([company_id])
   @@index([item_code])
@@ -152,8 +153,95 @@ model Vendor {
   company_name String?
   password     String
   is_active    Boolean  @default(true)
+  rfq_vendors  RfqVendor[]
+  quotes       Quote[]
   created_at   DateTime @default(now())
   updated_at   DateTime @updatedAt
 
   @@map("vendors")
+}
+
+enum RfqStatus {
+  DRAFT
+  SENT
+  CLOSED
+}
+
+enum QuoteStatus {
+  DRAFT
+  SUBMITTED
+}
+
+model Rfq {
+  id                 String      @id @default(uuid()) @db.Uuid
+  rfq_number         String      @unique
+  company_id         String?     @db.Uuid
+  created_by_user_id String      @db.Uuid
+  status             RfqStatus   @default(DRAFT)
+  items              RfqItem[]
+  vendors            RfqVendor[]
+  quotes             Quote[]
+  created_at         DateTime    @default(now())
+  updated_at         DateTime    @updatedAt
+
+  @@index([company_id])
+  @@index([status])
+  @@map("rfqs")
+}
+
+model RfqItem {
+  id       String  @id @default(uuid()) @db.Uuid
+  rfq_id   String  @db.Uuid
+  item_id  String  @db.Uuid
+  quantity Decimal @db.Decimal(14, 2)
+
+  rfq         Rfq         @relation(fields: [rfq_id], references: [id], onDelete: Cascade)
+  item        Item        @relation(fields: [item_id], references: [id], onDelete: Restrict)
+  quote_items QuoteItem[]
+
+  @@index([rfq_id])
+  @@index([item_id])
+  @@map("rfq_items")
+}
+
+model RfqVendor {
+  id        String @id @default(uuid()) @db.Uuid
+  rfq_id    String @db.Uuid
+  vendor_id String @db.Uuid
+
+  rfq    Rfq    @relation(fields: [rfq_id], references: [id], onDelete: Cascade)
+  vendor Vendor @relation(fields: [vendor_id], references: [id], onDelete: Cascade)
+
+  @@unique([rfq_id, vendor_id])
+  @@map("rfq_vendors")
+}
+
+model Quote {
+  id         String      @id @default(uuid()) @db.Uuid
+  rfq_id     String      @db.Uuid
+  vendor_id  String      @db.Uuid
+  status     QuoteStatus @default(SUBMITTED)
+  items      QuoteItem[]
+  created_at DateTime    @default(now())
+  updated_at DateTime    @updatedAt
+
+  rfq    Rfq    @relation(fields: [rfq_id], references: [id], onDelete: Cascade)
+  vendor Vendor @relation(fields: [vendor_id], references: [id], onDelete: Cascade)
+
+  @@unique([rfq_id, vendor_id])
+  @@map("quotes")
+}
+
+model QuoteItem {
+  id            String  @id @default(uuid()) @db.Uuid
+  quote_id      String  @db.Uuid
+  rfq_item_id   String  @db.Uuid
+  quantity      Decimal @db.Decimal(14, 2)
+  per_unit_rate Decimal @db.Decimal(14, 2)
+
+  quote    Quote   @relation(fields: [quote_id], references: [id], onDelete: Cascade)
+  rfq_item RfqItem @relation(fields: [rfq_item_id], references: [id], onDelete: Restrict)
+
+  @@index([quote_id])
+  @@map("quote_items")
 }

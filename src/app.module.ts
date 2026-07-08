@@ -7,6 +7,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { IndentsModule } from './modules/indents/indents.module';
 import { ItemsModule } from './modules/items/items.module';
 import { MiModule } from './modules/mi/mi.module';
+import { RfqModule } from './modules/rfq/rfq.module';
 import { RolesModule } from './modules/roles/roles.module';
 import { UsersModule } from './modules/users/users.module';
 import { VendorsModule } from './modules/vendors/vendors.module';
@@ -33,6 +34,7 @@ import { PrismaModule } from './prisma/prisma.module';
     IndentsModule,
     MiModule,
     VendorsModule,
+    RfqModule,
   ],
   controllers: [AppController],
 })
