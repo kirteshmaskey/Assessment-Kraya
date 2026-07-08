@@ -142,3 +142,18 @@ model MiItem {
   @@index([item_id])
   @@map("mi_items")
 }
+
+model Vendor {
+  id           String   @id @default(uuid()) @db.Uuid
+  name         String
+  email        String   @unique
+  phone        String
+  address      String?
+  company_name String?
+  password     String
+  is_active    Boolean  @default(true)
+  created_at   DateTime @default(now())
+  updated_at   DateTime @updatedAt
+
+  @@map("vendors")
+}
