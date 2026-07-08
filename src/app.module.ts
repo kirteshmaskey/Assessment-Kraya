@@ -1,5 +1,7 @@
 import { Module, RequestMethod } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { APP_GUARD } from '@nestjs/core';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { LoggerModule } from 'nestjs-pino';
 import { AppController } from './app.controller';
 import configuration from './config/configuration';
@@ -26,6 +28,12 @@ import { PrismaModule } from './prisma/prisma.module';
       },
       forRoutes: [{ path: '*path', method: RequestMethod.ALL }],
     }),
+    ThrottlerModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => [
+        { ttl: config.get<number>('throttle.ttl')!, limit: config.get<number>('throttle.limit')! },
+      ],
+    }),
     PrismaModule,
     UsersModule,
     AuthModule,
@@ -37,5 +45,6 @@ import { PrismaModule } from './prisma/prisma.module';
     RfqModule,
   ],
   controllers: [AppController],
+  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
 export class AppModule {}

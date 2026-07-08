@@ -17,6 +17,8 @@ async function bootstrap(): Promise<void> {
     new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }),
   );
 
+  app.enableCors();
+
   const port = process.env.PORT ?? 3000;
   await app.listen(port);
 }
