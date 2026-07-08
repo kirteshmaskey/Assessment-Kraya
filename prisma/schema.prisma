@@ -62,6 +62,7 @@ model Item {
   updated_at              DateTime  @updatedAt
 
   indent_items IndentItem[]
+  mi_items     MiItem[]
 
   @@index([company_id])
   @@index([item_code])
@@ -83,6 +84,7 @@ model Indent {
   status             IndentStatus @default(DRAFT)
   remarks            String?
   items              IndentItem[]
+  mis                Mi[]
   created_at         DateTime     @default(now())
   updated_at         DateTime     @updatedAt
 
@@ -104,4 +106,39 @@ model IndentItem {
   @@index([indent_id])
   @@index([item_id])
   @@map("indent_items")
+}
+
+enum MiStatus {
+  DRAFT
+  ISSUED
+}
+
+model Mi {
+  id                String   @id @default(uuid()) @db.Uuid
+  mi_number         String   @unique
+  indent_id         String?  @db.Uuid
+  issued_by_user_id String   @db.Uuid
+  status            MiStatus @default(DRAFT)
+  items             MiItem[]
+  indent            Indent?  @relation(fields: [indent_id], references: [id], onDelete: SetNull)
+  created_at        DateTime @default(now())
+  updated_at        DateTime @updatedAt
+
+  @@index([status])
+  @@index([indent_id])
+  @@map("mis")
+}
+
+model MiItem {
+  id       String  @id @default(uuid()) @db.Uuid
+  mi_id    String  @db.Uuid
+  item_id  String  @db.Uuid
+  quantity Decimal @db.Decimal(14, 2)
+
+  mi   Mi   @relation(fields: [mi_id], references: [id], onDelete: Cascade)
+  item Item @relation(fields: [item_id], references: [id], onDelete: Restrict)
+
+  @@index([mi_id])
+  @@index([item_id])
+  @@map("mi_items")
 }

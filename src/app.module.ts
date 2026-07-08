@@ -6,6 +6,7 @@ import configuration from './config/configuration';
 import { AuthModule } from './modules/auth/auth.module';
 import { IndentsModule } from './modules/indents/indents.module';
 import { ItemsModule } from './modules/items/items.module';
+import { MiModule } from './modules/mi/mi.module';
 import { RolesModule } from './modules/roles/roles.module';
 import { UsersModule } from './modules/users/users.module';
 import { PrismaModule } from './prisma/prisma.module';
@@ -29,6 +30,7 @@ import { PrismaModule } from './prisma/prisma.module';
     RolesModule,
     ItemsModule,
     IndentsModule,
+    MiModule,
   ],
   controllers: [AppController],
 })
